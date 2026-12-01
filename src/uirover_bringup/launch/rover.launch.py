@@ -58,7 +58,22 @@ def generate_launch_description():
                 'host': '192.168.55.100',
                 'width': 1280,
                 'height': 720,
-                'framerate': 20.0
+                'framerate': 20.0,
+                'active_on_start': False,
+            }]
+        )
+    )
+
+    # Only the camera chosen through /select_camera streams (see camera_selector.cpp)
+    nodes.append(
+        Node(
+            package="uirover_video",
+            executable="camera_selector",
+            name="camera_selector",
+            output="both",
+            parameters=[{
+                'cameras': ['camera_0', 'camera_1'],
+                'initial_camera': 'camera_0',
             }]
         )
     )
