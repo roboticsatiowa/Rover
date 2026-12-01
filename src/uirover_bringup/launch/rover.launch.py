@@ -132,9 +132,30 @@ def generate_launch_description():
     )
 
 
+    # Record telemetry only. Recording everything (-a) also subscribes to every
+    # image_transport variant of the RealSense images (compressedDepth of color,
+    # compressed of depth, ...), which floods the log with conversion errors and
+    # wastes CPU, and the raw images + pointcloud fill the disk quickly.
+    # Add image topics here if a run needs them.
+    bag_topics = [
+        "/fix",
+        "/fix_velocity",
+        "/navpvt",
+        "/uirover/D435i_realsense_camera/imu",
+        "/joy",
+        "/control_mode",
+        "/active_camera",
+        "/battery_state",
+        "/tf",
+        "/tf_static",
+        "/rosout",
+    ]
     nodes.append(
         ExecuteProcess(
-            cmd=f"ros2 bag record -o bag/{strftime('%Y-%m-%d-%H-%M-%S')} -a -d 9000".split(" "),
+            cmd=["ros2", "bag", "record",
+                 "-o", f"bag/{strftime('%Y-%m-%d-%H-%M-%S')}",
+                 "-d", "9000",
+                 "--topics", *bag_topics],
             output="log",
         )
     )
