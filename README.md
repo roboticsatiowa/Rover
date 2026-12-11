@@ -34,11 +34,6 @@ There are a variety of ways to run this project. The easiest is to use the ROS2 
   - [ ] ROS2 Jazzy
 <br>
 
-- ROS 2 Humble (may require minimal source changes)
-  - [ ] Ubuntu 22.04 LTS
-  - [ ] ROS2 Humble
-<br>
-
 - Docker install
   - [ ] Any Unix based OS
   - [ ] Docker
