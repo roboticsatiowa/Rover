@@ -5,6 +5,9 @@ ublox_gps_node:
     uart1:
       baudrate: 38400
     config_on_startup: false
+    publish:
+      nav:
+        pvt: true  # /navpvt: RTK float/fixed + satellite count for the basestation HUD
     tmode3: 0
     gnss:
       supported:

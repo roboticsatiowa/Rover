@@ -9,6 +9,7 @@ endif()
 find_package(ament_cmake   REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(uirover_msgs REQUIRED)
 
 find_package( OpenCV REQUIRED )
 include_directories( ${OpenCV_INCLUDE_DIRS} )
@@ -16,13 +17,16 @@ include_directories( ${OpenCV_INCLUDE_DIRS} )
 add_executable(stream src/camera_stream.cpp)
 ament_target_dependencies(stream rclcpp std_msgs OpenCV)
 
+add_executable(camera_selector src/camera_selector.cpp)
+ament_target_dependencies(camera_selector rclcpp std_msgs uirover_msgs)
+
 install(
   DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}
 )
 
 install(
-  TARGETS stream
+  TARGETS stream camera_selector
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)

@@ -6,6 +6,7 @@ import can
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Joy, BatteryState
+from std_msgs.msg import UInt8
 import serial
 import rclpy.qos
 
@@ -78,8 +79,16 @@ class InterfaceNode(Node):
             '/battery_state',
             10)
         
+        # control_mode for the basestation HUD (0 = drive, 1 = arm). Sent on every
+        # change and once a second so the HUD can tell when the rover goes quiet.
+        self.control_mode_publisher = self.create_publisher(UInt8, '/control_mode', 10)
+        self.create_timer(1.0, self.publish_control_mode)
+
         # self.create_timer(1, self.clock_1hz)
         self.create_timer(0.1, self.heartbeat_check)
+
+    def publish_control_mode(self):
+        self.control_mode_publisher.publish(UInt8(data=self.control_mode))
 
     def odrive_send(self, node_id, cmd_id, data):
         try:
@@ -195,6 +204,7 @@ class InterfaceNode(Node):
         if self.button_pressed(msg, OPTIONS_BUTTON):
             self.control_mode = (self.control_mode + 1) % 2
             self.get_logger().info(f"Switching to control mode {self.control_mode}")
+            self.publish_control_mode()
 
         # D-pad used to control the camera mount motor. D-pad left and right are opposite actions. Do nothing if both are pressed
         # if self.axis_changed(msg, DPAD_X):

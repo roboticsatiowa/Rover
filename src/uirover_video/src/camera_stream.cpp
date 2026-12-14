@@ -61,6 +61,23 @@ public:
         this->declare_parameter("publish_topic_name", "camera_stream", param_desc_publish_topic_name); // TODO unimplemented
         this->declare_parameter("dictionary", "DICT_4X4_100", param_desc_dictionary);
         this->declare_parameter("invert", false);
+        auto param_desc_active = rcl_interfaces::msg::ParameterDescriptor{};
+        param_desc_active.description =
+            "Send frames before any /active_camera message arrives. After that, only the "
+            "camera named on /active_camera (see camera_selector) sends frames.";
+        active_ = this->declare_parameter("active_on_start", true, param_desc_active);
+
+        // Only the selected camera uses datalink bandwidth. The capture keeps running
+        // so switching back only waits for the next keyframe.
+        active_camera_sub = this->create_subscription<std_msgs::msg::String>(
+            "/active_camera", rclcpp::QoS(1).reliable().transient_local(),
+            [this](const std_msgs::msg::String& msg) {
+                bool active = msg.data == this->get_name();
+                if (active != active_) {
+                    RCLCPP_INFO(this->get_logger(), active ? "Selected: streaming." : "Deselected: not streaming.");
+                }
+                active_ = active;
+            });
 
         start_stream();
 
@@ -194,6 +211,10 @@ public:
             return;
         }
 
+        if (!active_) {
+            return;  // not the selected camera: keep capturing, send nothing
+        }
+
         // detect and draw aruco markers. 6 lines of code - god bless opencv
         // https://docs.opencv.org/4.6.0/d5/dae/tutorial_aruco_detection.html
         std::vector<int> ids;
@@ -213,6 +234,9 @@ private:
     cv::VideoCapture cap;
     cv::VideoWriter writer;
     cv::Ptr<cv::aruco::Dictionary> aruco_dictionary;
+
+    bool active_ = true;
+    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr active_camera_sub;
 
     std::shared_ptr<rclcpp::ParameterEventHandler> param_subscriber;
     std::shared_ptr<rclcpp::ParameterCallbackHandle> cb_handle_dictionary;

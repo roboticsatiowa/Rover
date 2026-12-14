@@ -1,0 +1,8 @@
+# Choose which rover camera streams video. Only the selected camera sends
+# frames, so only one stream uses datalink bandwidth at a time.
+
+string camera        # camera node name, e.g. "camera_0"
+---
+bool success
+string message
+string active_camera # camera streaming after the call

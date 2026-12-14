@@ -25,37 +25,20 @@ def generate_launch_description():
         )
     )
     
+    # Operator HUD: receives the camera streams (udp 5000/5001) itself, so the
+    # standalone gstreamer_sink windows must not run alongside it.
     launch_description_list.append(
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                PathJoinSubstitution([
-                    FindPackageShare("uirover_video"),
-                    "launch",
-                    "gstreamer_sink.launch.py"
-                ])
-            ),
-            launch_arguments={
-                "host": "192.168.55.1",
-                "port": str(5000),
-            }.items()
+        Node(
+            package="uirover_basestation",
+            executable="rover_hud",
+            name="rover_hud",
+            output="both",
+            parameters=[{
+                "fullscreen": False,
+            }]
         )
     )
-    launch_description_list.append(
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                PathJoinSubstitution([
-                    FindPackageShare("uirover_video"),
-                    "launch",
-                    "gstreamer_sink.launch.py"
-                ])
-            ),
-            launch_arguments={
-                "host": "192.168.55.1",
-                "port": str(5001),
-            }.items()
-        )
-    )
-    
+
     launch_description_list.append(
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
